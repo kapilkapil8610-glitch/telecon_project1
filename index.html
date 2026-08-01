@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telecon Live Network Monitor</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #1a252f;
+            color: white;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: #2c3e50;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        h1 { margin: 0; color: #ecf0f1; font-size: 2rem; }
+        .header p { color: #bdc3c7; margin-top: 10px; }
+
+        #status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background-color: #2c3e50;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+        }
+
+        
+        .Active {
+            border-top: 5px solid #2ecc71;
+        }
+
+        .status-Active {
+            color: #2ecc71;
+            font-weight: bold;
+        }
+
+        .Down {
+            border-top: 5px solid #e74c3c;
+            background-color: #3d2424; 
+            animation: pulse-red 2s infinite;
+        }
+
+        .status-Down {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(231, 76, 60, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+        }
+
+        .card h2 { 
+            margin: 0 0 10px 0; 
+            font-size: 1.2rem; 
+            color: #ffffff; 
+        }
+
+        .card p { 
+            margin: 5px 0; 
+            color: #bdc3c7; 
+            font-size: 0.95rem; 
+        }
+
+        .card strong {
+            display: block;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>Telecon Systems Ltd - Live Fault Dashboard</h1>
+            <p>Real-time Monitoring of Noida Network Nodes</p>
+        </div>
+
+        <div id="status-grid"></div>
+    </div>
+
+    <script>
+        function updateDashboard() {
+            fetch('/get_network_status')
+                .then(response => {
+                    if (!response.ok) throw new Error("Network response was not ok");
+                    return response.json();
+                })
+                .then(nodes => {
+                    const grid = document.getElementById('status-grid');
+                    grid.innerHTML = ''; 
+
+                    nodes.forEach(node => {
+                        grid.innerHTML += `
+                            <div class="card ${node.status}">
+                                <h2>${node.location_name}</h2>
+                                <p><strong>IP Address:</strong> ${node.ip_address}</p>
+                                <p><strong>Node ID:</strong> #${node.id}</p>
+                                <strong class="status-${node.status}">● ${node.status}</strong>
+                            </div>
+                        `;
+                    });
+                })
+                .catch(error => console.error('Error fetching data:', error));
+        }
+
+        setInterval(updateDashboard, 3000);
+        
+        updateDashboard();
+    </script>
+</body>
+</html>
